@@ -22,7 +22,7 @@ useRequest.interceptors.response.use((response: AjaxResponse) => {
         if (code === 401 || code === 403) {
             useToast({message: '登录状态已过期'})
             useClearStorageSync()
-            uni.reLaunch({url: "/pages/login/index"}).finally();
+            uni.reLaunch({url: "/subPackageOne/pages/login/index"}).finally();
             return Promise.reject('登录状态已过期')
         } else if (code === 500) {
             useToast({message: msg})

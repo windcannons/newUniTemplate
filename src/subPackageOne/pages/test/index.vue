@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import ZPaging from "@/subPackageOne/components/z-paging/z-paging.vue"
+import ZPaging from "@/components/z-paging/z-paging.vue"
 
 const paging = ref<ZPagingInstance>()
 // v-model绑定的这个变量不要在分页请求结束中自己赋值，直接使用即可
