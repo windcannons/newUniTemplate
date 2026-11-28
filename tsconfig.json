@@ -22,7 +22,8 @@
     "src/**/*.d.ts",
     "src/**/*.tsx",
     "src/**/*.vue",
-    "auto-import.d.ts"
+    "auto-import.d.ts",
+    "components.d.ts"
   ],
   "exclude": [
     "node_modules",

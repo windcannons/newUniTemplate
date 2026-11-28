@@ -53,7 +53,15 @@ useRequest.interceptors.response.use(
     return Promise.resolve(body)
   },
   (error) => {
-    let message = error?.message || '系统接口发生未知错误'
+    // uni-ajax 对非 2xx 会直接 reject，这里单独识别 HTTP 401/403，
+    // 让 execute() 走刷新 token / 跳登录流程
+    const statusCode = error?.statusCode
+    if (statusCode === 401 || statusCode === 403) {
+      const body = error?.data || {}
+      return Promise.reject(new AuthError(body.msg || body.message || '登录状态已过期'))
+    }
+
+    let message = error?.errMsg || error?.message || '系统接口发生未知错误'
     if (message === 'Network Error') {
       message = '后端接口连接异常'
     } else if (message.includes('timeout')) {

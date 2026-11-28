@@ -64,6 +64,8 @@ src/
 │   └── z-paging/                 # z-paging 源码（公共组件必须放主包）
 ├── hooks/
 │   └── useTabAnimation.ts        # 导航页入场动画（类名 + 时长参数）
+├── styles/
+│   └── animation.css             # 全部 @keyframes 与 animate-* 动画类
 ├── utils/
 │   ├── auth.ts                   # token 存取、登录跳转、requireLogin 守卫
 │   ├── errors.ts                 # 全局错误捕获与上报
@@ -119,7 +121,8 @@ AutoImport({
 ```
 
 - `ref / computed / watch / nextTick / onLoad / onShow` 等无需 import
-- `src/api`、`src/utils` 下的导出自动导入，可直接使用 `requests`、`getAddress`、`useToast`、`useUserStore` 等
+- `src/api`、`src/utils` 下的**命名导出**自动导入，可直接使用 `getAddress`、`useToast` 等
+- `src/api/request.ts` 的默认导出 `requests` 不会被自动导入，需显式 `import requests from '@/api/request'`
 - `uv-` 前缀组件（如 `<uv-icon>`、`<uv-button>`）由 `UvResolver` 按需解析，无需注册
 - 自定义组件仍需显式 import，如 `PageLayout`、`PagingPanel`、`z-paging`
 - 根目录的 `components.d.ts`、`auto-import.d.ts` 为自动生成，不要手改
@@ -162,10 +165,11 @@ AutoImport({
 - 页面渐变也由变量提供：`--app-grad-home / discover / mine / paging`
 - 新增颜色请加到 `src/App.vue` 的变量中，并在 `uno.config.ts` 的 `colors` 注册语义名
 
-## 样式与动画（uno.config.ts）
+## 样式与动画
 
-- 尺寸单位直接对应 rpx：`w-100` / `w100` 即 `100rpx`
+- 尺寸单位直接对应 rpx：`w-100` / `w100` 即 `100rpx`，`px-2` 即 `padding: 0 2rpx`
 - 数字字号映射：`text-34` 即 `font-size: 34rpx`
+- 动画统一在 `src/styles/animation.css` 维护（`@keyframes` + `animate-*` 普通 CSS 类），由 `src/main.ts` 引入；`uno.config.ts` 不再声明动画
 - 入场动画统一为一套 `page-rise` keyframes，由 `useTabAnimation` 输出类名与时长：
 
 ```ts
@@ -173,9 +177,8 @@ const { panelClass, panelStyle } = useTabAnimation(active)
 // 模板：:class="panelClass('home')" :style="panelStyle('home')"
 ```
 
-- 其余动画：`page-paging-in`、`tabbar-in`、`tab-icon-pop`、`list-item-in`、`skeleton-flash`
-- 对应工具类：`animate-page-rise / page-paging / tabbar-in / tab-icon-pop / list-item / skeleton / spin-fast`
-- 动态拼接的类名（动画类、`delay-0~270`、`opacity-60` 等）已加入 `safelist`；`delay-*` 由 `STAGGER_STEP / STAGGER_COUNT` 自动生成，新增错峰档位只需改这两个常量
+- 可用动画类：`animate-page-rise`、`animate-page-paging`、`animate-tabbar-in`、`animate-tab-icon-pop`、`animate-list-item`、`animate-skeleton`、`animate-spin-fast` 等
+- 需要在模板里动态拼接的类名（`press-*`、`text-on/off`、`opacity-60` 等）放入 `uno.config.ts` 的 `safelist`
 - `uni.scss` 只承载 uv-ui 主题与 uni 内置变量，页面样式统一使用 UnoCSS 原子类，不写 `<style>`
 
 ## 类型约定（typings/axios）

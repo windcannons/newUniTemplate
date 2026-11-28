@@ -6,7 +6,7 @@
       :class="panelClass('home')"
       :style="panelStyle('home')"
     >
-      <HomePanel />
+      <HomePanel v-if="mounted.home" />
     </view>
 
     <view
@@ -15,7 +15,7 @@
       :class="panelClass('discover')"
       :style="panelStyle('discover')"
     >
-      <DiscoverPanel />
+      <DiscoverPanel v-if="mounted.discover" />
     </view>
 
     <view
@@ -24,7 +24,7 @@
       :class="panelClass('paging')"
       :style="panelStyle('paging')"
     >
-      <PagingPanel v-if="pagingMounted" />
+      <PagingPanel v-if="mounted.paging" />
     </view>
 
     <view
@@ -33,7 +33,7 @@
       :class="panelClass('mine')"
       :style="panelStyle('mine')"
     >
-      <MinePanel />
+      <MinePanel v-if="mounted.mine" />
     </view>
   </PageLayout>
 </template>
@@ -47,15 +47,16 @@ import PagingPanel from '@/components/panels/PagingPanel.vue'
 import { useTabAnimation } from '@/hooks/useTabAnimation'
 
 const active = ref('home')
-const pagingMounted = ref(false)
+
+// 面板首次进入时再挂载：既保留切换后的组件状态，又不拖慢首屏
+const mounted = reactive<Record<string, boolean>>({ home: true })
 
 const { panelClass, panelStyle } = useTabAnimation(active)
 
-// 分页演示首次进入时再挂载，减少首屏开销
 watch(
   active,
   (tab) => {
-    if (tab === 'paging') pagingMounted.value = true
+    mounted[tab] = true
   },
   { immediate: true },
 )
