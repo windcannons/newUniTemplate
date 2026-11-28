@@ -1,7 +1,7 @@
 import ajax, { type AjaxInstance, type AjaxRequestConfig, type AjaxResponse } from 'uni-ajax'
 import { useToast } from '@/utils/tools'
 import type { AxiosConfig, IResponse } from '@/typings/axios'
-import { LOCAL_URL } from '@/config'
+import { BASE_URL } from '@/config'
 import { clearAuthStorage, getRefreshToken, getToken, LOGIN_PAGE, setTokenStorage } from '@/utils/auth'
 import { reportError } from '@/utils/errors'
 
@@ -25,8 +25,8 @@ class AuthError extends Error {
 }
 
 const useRequest: AjaxInstance<AjaxRequestConfig> = ajax.create({
-  // 本地联调地址；切换线上域名时改为 BASE_URL（见 src/config）
-  baseURL: LOCAL_URL,
+  // 按运行环境自动切换：小程序看微信 envVersion，H5 看构建模式（见 src/config）
+  baseURL: BASE_URL,
   timeout: 10000,
 })
 
