@@ -2,6 +2,7 @@
   "extends": "@vue/tsconfig/tsconfig.json",
   "compilerOptions": {
     "sourceMap": true,
+    "allowJs": true,
     "baseUrl": ".",
     "paths": {
       "@/*": [
@@ -22,5 +23,10 @@
     "src/**/*.tsx",
     "src/**/*.vue",
     "auto-import.d.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/**/*.vue.js"
   ]
 }

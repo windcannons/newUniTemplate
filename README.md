@@ -1,4 +1,4 @@
-# uni-wheat-shop-weapp
+# uni-app-template
 
 - 技术架构：uniapp + vue 3.4.21 + pinia 2 + vite 5.4.11 + unocss 0.61 + uv-ui 1.1.20 + uni-ajax 2.5
 
@@ -38,6 +38,19 @@ pnpm build:h5
 pnpm build:mp-weixin
 ```
 
+## 初始化项目清单
+
+从模板创建新项目时，按顺序替换以下内容：
+
+1. **AppID**：`src/manifest.json` 的 `mp-weixin.appid` 填入自己的小程序 AppID
+2. **项目名**：`package.json.name`、`src/manifest.json.name`、`README.md` 标题
+3. **接口域名**：根目录 `.env` 的 `VITE_API_BASE_URL / VITE_API_TEST_URL / VITE_API_LOCAL_URL`（`src/config` 会按平台与微信运行版本自动选择）；`src/api/request.ts` 的 `baseURL` 默认指向 `LOCAL_URL`，上线改为 `BASE_URL`
+4. **权限**：`src/manifest.json` 的 Android 权限、`requiredPrivateInfos`、定位声明默认已清空，按实际能力补充
+5. **演示页**：确认不需要后删除 `src/components/panels/PagingPanel.vue` 与首页「分页」tab
+6. **预下载**：`src/pages.json` 的 `preloadRule` 默认已注释，有分包入口后再开启
+7. **登录/用户**：替换 `src/subPackageOne/pages/login`，按后端实际接口调整 `token 刷新` 地址（`src/api/request.ts` 中 `/auth/refresh`）
+8. **主题色**：按品牌色修改 `src/App.vue` 中的 `--app-*` CSS 变量
+
 ## 目录结构与分包
 
 ### 目录说明
@@ -45,16 +58,22 @@ pnpm build:mp-weixin
 src/
 ├── pages/home/index.vue          # 主包唯一页面：自定义导航 + 四个 tab 单页切换
 ├── components/
-│   ├── PageLayout/               # 底部导航（安全区、选中态、入场动画）
-│   ├── panels/PagingPanel.vue    # z-paging 能力演示（基础 / 空状态 / 文案 / 虚拟 / 聊天）
+│   ├── PageLayout/               # 底部导航（安全区、选中态、主题、入场动画）
+│   ├── panels/                   # HomePanel / DiscoverPanel / MinePanel + PagingPanel（z-paging 演示）
+│   ├── base/                     # 基础组件：NavBar / Empty / Loading / Skeleton / SafeArea
 │   └── z-paging/                 # z-paging 源码（公共组件必须放主包）
+├── hooks/
+│   └── useTabAnimation.ts        # 导航页入场动画（类名 + 时长参数）
+├── utils/
+│   ├── auth.ts                   # token 存取、登录跳转、requireLogin 守卫
+│   ├── errors.ts                 # 全局错误捕获与上报
+│   ├── update.ts                 # 小程序版本更新提示
+│   └── privacy.ts                # 隐私协议检查
+├── sitemap.json                  # 小程序 sitemap，编译时复制到包根目录
 ├── subPackageOne/                # 分包一
-│   ├── pages/login/index.vue     # 登录页（占位）
-│   ├── pages/test/index.vue      # z-paging 示例页（占位，未接入入口）
-│   └── components/BottomButton/  # 底部按钮（未使用）
+│   └── pages/login/index.vue     # 登录页（占位）
 └── subPackageTwo/                # 分包二
-    ├── pages/index/index.vue     # 分包占位页
-    └── components/               # BottomButton、z-paging 重复副本（未使用，可删除）
+    └── pages/index/index.vue     # 分包示例页（BaseNavBar + BaseEmpty）
 ```
 
 ### pages.json 分包配置
@@ -66,25 +85,23 @@ src/
   "subPackages": [
     {
       "root": "subPackageOne",
-      "pages": [
-        { "path": "pages/login/index" },
-        { "path": "pages/test/index" }
-      ]
+      "pages": [{ "path": "pages/login/index" }]
     },
     {
       "root": "subPackageTwo",
       "pages": [{ "path": "pages/index/index" }]
     }
   ],
-  "preloadRule": {
-    "pages/home/index": { "network": "wifi", "packages": ["subPackageOne", "subPackageTwo"] }
+  "globalStyle": {
+    "navigationBarTitleText": "移动端模板",
+    "navigationBarTextStyle": "black"
   }
 }
 ```
 
-- 首页使用 `navigationStyle: custom`，导航栏由 `components/PageLayout` 自绘
+- 首页使用 `navigationStyle: custom`，导航栏由 `components/PageLayout` 自绘；`subPackageTwo` 同样使用自定义导航，由 `BaseNavBar` 提供返回按钮
 - 跳转路径为 `/分包root/页面path`，例如 `/subPackageOne/pages/login/index`
-- `preloadRule` 会在 WiFi 下预下载两个分包；目前分包页面暂无入口，可按需删除
+- `preloadRule` 默认已注释，模板不预下载任何分包；有入口后按示例开启
 - **主包页面/组件不能引用分包内组件**（会报 `Component is not found`），公共组件（如 z-paging）必须放在主包 `src/components`
 - 分包可以引用主包资源；新增分包只需「建目录 → 在 subPackages 注册 → 按路径跳转」
 
@@ -118,20 +135,47 @@ AutoImport({
 ```
 
 - 主题变量在 `src/uni.scss` 中通过 `@import '@climblee/uv-ui/theme.scss'` 引入，可覆盖 `$uv-*` 变量
-- 当前项目仅使用 `uv-icon`（底部导航）；`uv-button` 只出现在未引用的 `BottomButton` 组件中
+- 当前项目仅使用 `uv-icon`（底部导航），其余 `uv-` 组件按需引入即可
+
+## 基础组件 `src/components/base`
+
+| 组件 | 用途 | 常用属性 |
+| --- | --- | --- |
+| `BaseNavBar` | 自定义导航栏（含状态栏占位） | `title`、`show-back`、`auto-back`、`#right` 插槽 |
+| `BaseEmpty` | 空状态 | `text`、`icon`、`action-text`，`@action` |
+| `BaseLoading` | 加载中 | `show`、`fullscreen`、`text` |
+| `BaseSkeleton` | 骨架屏 | `rows` |
+| `BaseSafeArea` | 底部安全区占位 | 无 |
+
+```vue
+<BaseNavBar title="页面标题" show-back />
+<BaseEmpty text="暂无数据" action-text="重新加载" @action="reload" />
+<BaseLoading :show="loading" fullscreen text="提交中..." />
+<BaseSkeleton :rows="4" />
+<BaseSafeArea />
+```
+
+## 主题色
+
+- 颜色统一走 CSS 变量，定义在 `src/App.vue` 的 `page` 选择器（`--app-*`）
+- UnoCSS 语义色：`bg-page`、`bg-card`、`border-line`、`text-main`、`text-sub`、`text-weak`、`bg-primary`、`bg-primary-soft` 等
+- 页面渐变也由变量提供：`--app-grad-home / discover / mine / paging`
+- 新增颜色请加到 `src/App.vue` 的变量中，并在 `uno.config.ts` 的 `colors` 注册语义名
 
 ## 样式与动画（uno.config.ts）
 
 - 尺寸单位直接对应 rpx：`w-100` / `w100` 即 `100rpx`
 - 数字字号映射：`text-34` 即 `font-size: 34rpx`
-- 自定义 keyframes：
-  - `page-rise-home` / `page-rise-discover` / `page-rise-mine`：首页、发现、我的从下往上淡入
-  - `page-paging-in`：分页页右滑淡入
-  - `tabbar-in` / `tab-icon-pop`：导航栏入场、选中图标回弹
-  - `list-item-in`：列表项依次入场
-- 对应工具类：`animate-page-home / discover / mine / paging`、`animate-tabbar-in`、`animate-tab-icon-pop`、`animate-list-item`
-- 自定义类：`list-item-hover`、`safe-bottom`、`delay-0 ~ delay-270`
-- 动态拼接的类名（如 `delay-0~270`、`opacity-60`）已加入 `safelist`；新增动态类名时记得同步补充，否则小程序端不会生成样式
+- 入场动画统一为一套 `page-rise` keyframes，由 `useTabAnimation` 输出类名与时长：
+
+```ts
+const { panelClass, panelStyle } = useTabAnimation(active)
+// 模板：:class="panelClass('home')" :style="panelStyle('home')"
+```
+
+- 其余动画：`page-paging-in`、`tabbar-in`、`tab-icon-pop`、`list-item-in`、`skeleton-flash`
+- 对应工具类：`animate-page-rise / page-paging / tabbar-in / tab-icon-pop / list-item / skeleton / spin-fast`
+- 动态拼接的类名（动画类、`delay-0~270`、`opacity-60` 等）已加入 `safelist`；`delay-*` 由 `STAGGER_STEP / STAGGER_COUNT` 自动生成，新增错峰档位只需改这两个常量
 - `uni.scss` 只承载 uv-ui 主题与 uni 内置变量，页面样式统一使用 UnoCSS 原子类，不写 `<style>`
 
 ## 类型约定（typings/axios）
@@ -151,39 +195,44 @@ import type { AxiosConfig, IResponse, AxiosMethod, AxiosResponseType } from '@/t
 - `manifest.json`：
   - `mp-weixin.appid` 为空，运行前需填写自己的 AppID
   - `setting.urlCheck: false`（开发期关闭合法域名校验）、`lazyCodeLoading: requiredComponents`、`optimization.subPackages: true`
-  - `requiredPrivateInfos` 声明了 `getLocation / chooseLocation` 及位置权限描述，但项目当前未使用定位能力
+  - Android 权限、`requiredPrivateInfos` 与定位声明默认已清空，按实际能力补充
 
 ## 内置能力说明
 
-### 环境配置 `src/config/index.ts`
-按运行平台（`mp-weixin` / `web`）和微信环境（`develop` / `trial` / `release`）自动匹配接口地址：
+### 环境配置 `.env` + `src/config/index.ts`
+接口地址统一放在根目录 `.env`，由 `src/config` 按平台与微信运行版本自动选择：
 
 ```ts
 import { BASE_URL, LOCAL_URL } from '@/config'
 ```
 
-- `BASE_URL`：当前环境的正式接口域名
-- `LOCAL_URL`：本地联调地址（默认 `http://localhost:8888`）
+- `BASE_URL`：小程序正式版、H5 生产构建使用 `VITE_API_BASE_URL`；开发版 / 体验版 / H5 开发使用 `VITE_API_TEST_URL`
+- `LOCAL_URL`：本地联调地址（`VITE_API_LOCAL_URL`，默认 `http://localhost:8888`）
+- 新增环境变量需以 `VITE_` 开头，类型声明见 `src/env.d.ts`
 
 ### 网络请求 `src/api/request.ts`
-基于 `uni-ajax` 封装，默认使用 `LOCAL_URL`，请求头自动携带 `Bearer token`，并统一处理登录过期和业务错误码。
+基于 `uni-ajax` 封装，默认使用 `LOCAL_URL`，请求头自动携带 `Bearer token`，统一处理登录过期、业务错误码、loading 与重复请求。
 
 ```ts
 import requests from '@/api/request'
 
-// GET
-const res = await requests.get('/recipient-address/query', { pageNo: 1, pageSize: 10 })
+// 泛型返回：res.data 的类型为 Address[]
+const res = await requests.get<Address[]>('/recipient-address/query', { pageNo: 1, pageSize: 10 })
 
-// POST / PUT / DELETE
-await requests.post('/user/login', { username: 'admin', password: '123456' })
-await requests.put('/user/info', { name: '张三' })
-await requests.delete('/user/1')
+// 显示全局 loading（字符串可自定义文案）
+await requests.post('/user/login', { username: 'admin' }, { loading: '登录中...' })
+
+// 关闭去重（默认 GET 自动去重）、关闭错误 Toast
+await requests.get('/user/info', {}, { dedupe: false, silent: true })
 ```
 
-- `token` 从本地存储的 `token` 字段读取，可先通过 `useSetStorageSync('token', 'xxx')` 写入
-- `401 / 403`：清除登录态并跳转登录页 `/subPackageOne/pages/login/index`
-- `500 / 601` 及其他异常码：自动 Toast 提示并 reject
-- 如需切换线上域名，将 `request.ts` 中的 `baseURL` 改为 `BASE_URL`
+- `token` 与 `refresh_token` 从本地存储读取；写入使用 `useSetStorageSync` 或 `userStore.setAuth`
+- 业务码 `401 / 403`：自动调用 `POST /auth/refresh` 刷新 token，成功后**自动重试原请求一次**；并发 401 只触发一次刷新
+- 刷新失败或没有 `refresh_token`：清除登录态并跳转登录页（`LOGIN_PAGE`）
+- 其他非 200 业务码、网络异常、超时：统一 Toast + 上报 `reportError`；`silent: true` 可关闭 Toast
+- 相同 GET 请求在飞行中会复用同一个 Promise（去重），请求结束自动清理
+- `loading` 使用计数管理，并发请求不会互相提前关闭 loading
+- 刷新接口路径 `/auth/refresh` 为模板约定，按后端实际接口调整
 
 ### 接口定义示例 `src/api/list/index.ts`
 ```ts
@@ -193,16 +242,49 @@ import { getAddress } from '@/api/list'
 const res = await getAddress()
 ```
 
-### 用户状态 `src/store/modules/user/index.ts`
-Pinia 已在 `main.ts` 中全局注册，页面中直接使用：
+### 用户状态与登录守卫 `src/store/modules/user/index.ts`
+Pinia 已在 `main.ts` 中全局注册；登录态、用户信息自动持久化到本地存储。
 
 ```ts
 import { useUserStore } from '@/store/modules/user'
+import { requireLogin } from '@/utils/auth'
 
 const userStore = useUserStore()
-userStore.setUserInfo({ id: 1, name: '张三', role: 'admin' })
-console.log(userStore.userInfo)
+
+userStore.sync()                                   // 从本地存储同步（App onShow 已自动调用）
+userStore.setAuth({ token: 'xxx', refreshToken: 'yyy' })
+userStore.setUserInfo({ id: 1, name: '张三' })
+userStore.clearAuth()                              // 清除登录态与用户信息
+
+onShow(() => {
+  if (!requireLogin()) return                      // 未登录自动跳转登录页并返回 false
+  // 已登录逻辑
+})
 ```
+
+- `token / refresh_token / user_info` 分别持久化在本地存储，key 见 `src/utils/auth.ts`
+- `requireLogin()`：页面级守卫；`redirectToLogin()`：主动跳转；`LOGIN_PAGE`：登录页路径常量
+- 请求层刷新 token 后会写入本地存储，回到前台时 `App onShow` 会同步到 store
+
+### 全局错误处理、更新与隐私
+`src/App.vue` 的 `onLaunch` 已统一初始化：
+
+```ts
+setupErrorHandler()   // uni.onError + uni.onUnhandledRejection → reportError
+setupUpdateManager()  // 微信小程序新版本下载完成提示重启
+setupPrivacyCheck()   // onNeedPrivacyAuthorization 最小确认弹窗
+```
+
+- `reportError` 会 `console.error` 并通过 `uni.$emit('app:error', payload)` 抛出，可在此接入监控平台：
+
+```ts
+uni.$on('app:error', (payload) => {
+  // 上报到日志平台
+})
+```
+
+- 更新与隐私逻辑通过 `// #ifdef MP-WEIXIN` 条件编译，仅小程序端生效
+- 隐私弹窗为模板最小实现，正式项目建议替换为自定义弹窗 + `<button open-type="agreePrivacyAuthorization">`
 
 ### 工具函数 `src/utils/tools.ts`
 ```ts

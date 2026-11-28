@@ -1,43 +1,20 @@
-import {useGetSystemInfoSyncPlatform, useWChartMiniProgramsPlatform} from "@/utils/tools";
+import { useGetSystemInfoSyncPlatform, useWChartMiniProgramsPlatform } from '@/utils/tools'
 
-const platform = useGetSystemInfoSyncPlatform();
-const WChartMiniProgramsPlatform = platform === "mp-weixin" ? useWChartMiniProgramsPlatform() : "develop";
+const platform = useGetSystemInfoSyncPlatform()
+const mpEnvVersion = platform === 'mp-weixin' ? useWChartMiniProgramsPlatform() : 'develop'
 
-// 微信小程序
-const WChartMiniProgramsApi: Record<string, Record<string, string>> = {
-    // 开发版
-    develop: {
-        base: "https://assetmanagement-gw-test.000982.net",
-        local: "http://localhost:8888"
-    },
-    // 体验版
-    trial: {
-        base: "https://assetmanagement-gw-test.000982.net"
-    },
-    // 正式版
-    release: {
-        base: "https://assetmanagement-gw-pro.000982.net"
-    }
-};
+/** 接口地址统一在根目录 .env 中维护，变量必须以 VITE_ 开头 */
+const PROD_URL: string = import.meta.env.VITE_API_BASE_URL || 'https://api.example.com'
+const TEST_URL: string = import.meta.env.VITE_API_TEST_URL || 'https://api-test.example.com'
 
-// H5
-const H5Api: Record<string, Record<string, string>> = {
-    // 开发环境
-    development: {
-        base: "https://assetmanagement-h5-test.000982.net",
-        local: "http://localhost:8888"
-    },
-    // 正式环境
-    production: {
-        base: "https://assetmanagement-h5-pro.000982.net",
-        local: "http://localhost:8888"
-    }
-};
+/** 本地联调地址 */
+export const LOCAL_URL: string = import.meta.env.VITE_API_LOCAL_URL || 'http://localhost:8888'
 
-const matchPlatformApi: Record<string, () => Record<string, string>> = {
-    "mp-weixin": () => WChartMiniProgramsApi[WChartMiniProgramsPlatform] || WChartMiniProgramsApi["develop"],
-    "web": () => H5Api[import.meta.env.MODE] || H5Api["development"]
-};
+/**
+ * 正式接口地址：
+ * - 小程序：微信运行版本 release 用线上，develop / trial 用测试
+ * - H5：生产构建用线上，开发用测试
+ */
+const isProd = platform === 'mp-weixin' ? mpEnvVersion === 'release' : import.meta.env.PROD
 
-export const BASE_URL = matchPlatformApi[platform]()["base"];
-export const LOCAL_URL = matchPlatformApi[platform]()["local"];
+export const BASE_URL = isProd ? PROD_URL : TEST_URL

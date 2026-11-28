@@ -17,12 +17,6 @@
           "style": {
             "navigationBarTitleText": "登录"
           }
-        },
-        {
-          "path": "pages/test/index",
-          "style": {
-            "navigationBarTitleText": "汇麦商城"
-          }
         }
       ]
     },
@@ -32,22 +26,17 @@
         {
           "path": "pages/index/index",
           "style": {
-            "navigationBarTitleText": "汇麦商城",
+            "navigationBarTitleText": "示例页面",
             "navigationStyle": "custom"
           }
         }
       ]
     }
   ],
-  "preloadRule": {
-    "pages/home/index": {
-      "network": "wifi",
-      "packages": [
-        "subPackageOne",
-        "subPackageTwo"
-      ]
-    }
-  },
+  // 分包预下载示例：确认分包有入口后再开启，避免启动时下载无用分包
+  // "preloadRule": {
+  //   "pages/home/index": { "network": "wifi", "packages": ["subPackageOne"] }
+  // },
   "globalStyle": {
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "移动端模板",

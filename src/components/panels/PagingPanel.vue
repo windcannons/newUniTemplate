@@ -1,5 +1,5 @@
 <template>
-  <view class="flex flex-col h-full bg-[linear-gradient(180deg,#eff6ff,#e0ecff_46%,#f7fbff)]">
+  <view class="flex flex-col h-full" style="background-image: var(--app-grad-paging)">
     <view
       class="shrink-0 mx-20 mt-20 px-32 py-24 bg-[linear-gradient(135deg,#3b82f6,#1d4ed8)] rounded-24 shadow-[0_12rpx_32rpx_rgba(29,78,216,0.24)]"
     >
@@ -17,7 +17,7 @@
         :class="
           mode === item.key
             ? 'font-600 border-[#1d4ed8] shadow-[0_8rpx_20rpx_rgba(29,78,216,0.35)]'
-            : 'font-400 bg-white text-[#334155] border-[#93c5fd]'
+            : 'font-400 bg-card text-sub border-[#93c5fd]'
         "
         :style="mode === item.key ? 'background: #1d4ed8; color: #ffffff;' : ''"
         hover-class="opacity-60"
@@ -27,7 +27,7 @@
       </view>
     </view>
 
-    <view class="shrink-0 px-24 pb-12 text-20 text-[#475569]">{{ currentDesc }}</view>
+    <view class="shrink-0 px-24 pb-12 text-20 text-sub">{{ currentDesc }}</view>
 
     <view class="flex-1 min-h-0">
       <z-paging
@@ -42,7 +42,7 @@
           <view
             v-for="item in dataList"
             :key="item.id"
-            class="p-24 mb-20 bg-white border-1 border-[#eef2f0] rounded-20 shadow-[0_6rpx_20rpx_rgba(31,41,55,0.05)]"
+            class="p-24 mb-20 bg-card border-1 border-line rounded-20 shadow-[0_6rpx_20rpx_rgba(31,41,55,0.05)]"
           >
             <view class="flex items-center">
               <view
@@ -51,8 +51,8 @@
                 {{ item.id }}
               </view>
               <view class="flex-1 min-w-0">
-                <view class="mb-8 text-30 font-600 text-[#1f2937]">{{ item.title }}</view>
-                <view class="text-24 text-[#8b96a6] text-ellipsis whitespace-nowrap overflow-hidden">
+                <view class="mb-8 text-30 font-600 text-main">{{ item.title }}</view>
+                <view class="text-24 text-sub text-ellipsis whitespace-nowrap overflow-hidden">
                   {{ item.desc }}
                 </view>
               </view>
@@ -73,15 +73,15 @@
         @query="queryVirtual"
       >
         <template #cell="{ item, index }">
-          <view class="flex items-center h-140 px-24 bg-white border-b-1 border-[#f1f5f9]">
+          <view class="flex items-center h-140 px-24 bg-card border-b-1 border-line">
             <view
               class="flex shrink-0 items-center justify-center w-52 h-52 mr-20 text-22 font-600 text-white bg-[linear-gradient(135deg,#3b82f6,#1d4ed8)] rounded-16"
             >
               {{ index + 1 }}
             </view>
             <view class="flex-1 min-w-0">
-              <view class="mb-6 text-28 text-[#1f2937]">{{ item.title }}</view>
-              <view class="text-22 text-[#9aa3af] text-ellipsis whitespace-nowrap overflow-hidden">
+              <view class="mb-6 text-28 text-main">{{ item.title }}</view>
+              <view class="text-22 text-weak text-ellipsis whitespace-nowrap overflow-hidden">
                 {{ item.desc }}
               </view>
             </view>
@@ -109,9 +109,9 @@
             >
               {{ item.id }}
             </view>
-            <view class="max-w-460 px-22 py-16 bg-white rounded-16 rounded-tl-4 shadow-[0_6rpx_20rpx_rgba(31,41,55,0.06)]">
-              <view class="text-26 text-[#1f2937]">{{ item.title }}</view>
-              <view class="mt-6 text-20 text-[#9aa3af]">{{ item.createTime }}</view>
+            <view class="max-w-460 px-22 py-16 bg-card rounded-16 rounded-tl-4 shadow-[0_6rpx_20rpx_rgba(31,41,55,0.06)]">
+              <view class="text-26 text-main">{{ item.title }}</view>
+              <view class="mt-6 text-20 text-weak">{{ item.createTime }}</view>
             </view>
           </view>
         </view>

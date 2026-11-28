@@ -2,38 +2,61 @@
   <PageLayout v-model:tab="active">
     <view
       v-show="active === 'home'"
-      class="h-full flex items-center justify-center bg-[linear-gradient(160deg,#e7fbf4,#cdf3e8,#f6fffc)]"
-      :class="active === 'home' ? 'animate-page-home' : ''"
+      class="h-full"
+      :class="panelClass('home')"
+      :style="panelStyle('home')"
     >
-      <text class="text-32 text-[#333333] tracking-2">首页</text>
+      <HomePanel />
     </view>
+
     <view
       v-show="active === 'discover'"
-      class="h-full flex items-center justify-center bg-[linear-gradient(160deg,#edf3ff,#dbe6ff,#f8fbff)]"
-      :class="active === 'discover' ? 'animate-page-discover' : ''"
+      class="h-full"
+      :class="panelClass('discover')"
+      :style="panelStyle('discover')"
     >
-      <text class="text-32 text-[#333333] tracking-2">发现</text>
+      <DiscoverPanel />
     </view>
+
     <view
       v-show="active === 'paging'"
       class="h-full"
-      :class="active === 'paging' ? 'animate-page-paging' : ''"
+      :class="panelClass('paging')"
+      :style="panelStyle('paging')"
     >
-      <PagingPanel />
+      <PagingPanel v-if="pagingMounted" />
     </view>
+
     <view
       v-show="active === 'mine'"
-      class="h-full flex items-center justify-center bg-[linear-gradient(160deg,#fff6e9,#ffe7cf,#fffbf5)]"
-      :class="active === 'mine' ? 'animate-page-mine' : ''"
+      class="h-full"
+      :class="panelClass('mine')"
+      :style="panelStyle('mine')"
     >
-      <text class="text-32 text-[#333333] tracking-2">我的</text>
+      <MinePanel />
     </view>
   </PageLayout>
 </template>
 
 <script setup lang="ts">
 import PageLayout from '@/components/PageLayout/index.vue'
+import HomePanel from '@/components/panels/HomePanel.vue'
+import DiscoverPanel from '@/components/panels/DiscoverPanel.vue'
+import MinePanel from '@/components/panels/MinePanel.vue'
 import PagingPanel from '@/components/panels/PagingPanel.vue'
+import { useTabAnimation } from '@/hooks/useTabAnimation'
 
 const active = ref('home')
+const pagingMounted = ref(false)
+
+const { panelClass, panelStyle } = useTabAnimation(active)
+
+// 分页演示首次进入时再挂载，减少首屏开销
+watch(
+  active,
+  (tab) => {
+    if (tab === 'paging') pagingMounted.value = true
+  },
+  { immediate: true },
+)
 </script>
