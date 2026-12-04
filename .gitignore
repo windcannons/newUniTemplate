@@ -12,6 +12,18 @@ node_modules
 dist
 *.local
 
+# UniApp 自动生成类型
+auto-import.d.ts
+components.d.ts
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Tool caches
+.eslintcache
+
 # Editor directories and files
 .idea
 *.suo
