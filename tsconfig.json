@@ -28,6 +28,7 @@
   "exclude": [
     "node_modules",
     "dist",
-    "src/**/*.vue.js"
+    "src/**/*.vue.js",
+    "src/components/z-paging/**/*.vue"
   ]
 }
