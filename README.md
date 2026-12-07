@@ -6,14 +6,14 @@
 
 - uni-app（Vue 3）+ Vue `3.4.21` + Pinia 2
 - Vite `5.4.11` + UnoCSS `0.61`（`unocss-preset-weapp`）
-- uv-ui `1.1.20` + uni-ajax `2.5`
+- uni-ajax `2.5` + z-paging `2.8.8`（npm 依赖）
 
 ## 主要特性
 
 - 四 Tab 单页切换 + 自定义底部导航（安全区、选中态、入场动画）
 - UnoCSS：数字即 rpx（`px-2` → `2rpx`），语义色统一走 CSS 变量
 - 自动导入 Vue / uni-app / Pinia API，以及 `src/api`、`src/utils` 的命名导出
-- uv-ui 组件按需解析；内置 NavBar / Empty / Loading / Skeleton / SafeArea 基础组件
+- 本地 SVG 导航图标；内置 NavBar / Empty / Loading / Skeleton / SafeArea 基础组件
 - uni-ajax 统一封装：Bearer token、401 刷新重试、请求去重、loading、错误上报
 - 分包模板、登录守卫、小程序版本更新与隐私授权
 
@@ -31,7 +31,7 @@
 
 ## 快速开始
 
-> 需要 Node.js 18+（Vite 5 要求）与 pnpm。
+> 需要 Node.js 20+ 与 pnpm 10+。
 
 ### 1. 安装 pnpm
 
@@ -103,8 +103,8 @@ src/
 ├── components/
 │   ├── PageLayout/               # 底部导航（安全区、选中态、主题、入场动画）
 │   ├── panels/                   # HomePanel / DiscoverPanel / MinePanel + PagingPanel（z-paging 演示）
-│   ├── base/                     # 基础组件：NavBar / Empty / Loading / Skeleton / SafeArea
-│   └── z-paging/                 # z-paging 源码（公共组件必须放主包）
+│   └── base/                     # 基础组件：NavBar / Empty / Loading / Skeleton / SafeArea
+├── static/icons/                 # 本地导航与返回 SVG 图标
 ├── hooks/
 │   └── useTabAnimation.ts        # 导航页入场动画（类名 + 时长参数）
 ├── styles/
@@ -125,9 +125,7 @@ src/
 
 ```json
 {
-  "pages": [
-    { "path": "pages/home/index", "style": { "navigationStyle": "custom" } }
-  ],
+  "pages": [{ "path": "pages/home/index", "style": { "navigationStyle": "custom" } }],
   "subPackages": [
     {
       "root": "subPackageOne",
@@ -148,7 +146,7 @@ src/
 - 首页使用 `navigationStyle: custom`，导航栏由 `components/PageLayout` 自绘；`subPackageTwo` 同样使用自定义导航，由 `BaseNavBar` 提供返回按钮
 - 跳转路径为 `/分包root/页面path`，例如 `/subPackageOne/pages/login/index`
 - `preloadRule` 默认已注释，模板不预下载任何分包；有入口后按示例开启
-- **主包页面/组件不能引用分包内组件**（会报 `Component is not found`），公共组件（如 z-paging）必须放在主包 `src/components`
+- **主包页面/组件不能引用分包内组件**（会报 `Component is not found`），主包公共组件放在 `src/components`，第三方组件优先使用 npm 依赖
 - 分包可以引用主包资源；新增分包只需「建目录 → 在 subPackages 注册 → 按路径跳转」
 
 ## 工程约定
@@ -171,27 +169,25 @@ const { panelClass, panelStyle } = useTabAnimation(active)
 
 - 可用动画类：`animate-page-rise`、`animate-page-paging`、`animate-tabbar-in`、`animate-tab-icon-pop`、`animate-list-item`、`animate-skeleton`、`animate-spin-fast` 等
 - 需要在模板里动态拼接的类名（`press-*`、`text-on/off`、`opacity-60` 等）放入 `uno.config.ts` 的 `safelist`
-- `uni.scss` 只承载 uv-ui 主题与 uni 内置变量，页面样式统一使用 UnoCSS 原子类，不写 `<style>`
+- `uni.scss` 只承载 uni 内置变量，页面样式统一使用 UnoCSS 原子类，不写 `<style>`
 
 ### 自动导入与组件解析
 
 配置见 `vite.config.ts`：
 
 ```ts
-Components({ resolvers: [UvResolver()], dts: 'components.d.ts' })   // uv-ui 组件自动解析
 AutoImport({
   imports: ['vue', 'uni-app', 'pinia'],
   dirs: ['./src/api', './src/utils'],
-  dts: 'auto-import.d.ts',
+  dts: 'auto-import.d.ts'
 })
 ```
 
 - `ref / computed / watch / nextTick / onLoad / onShow` 等无需 import
 - `src/api`、`src/utils` 下的**命名导出**自动导入，可直接使用 `getAddress`、`useToast` 等
 - `src/api/request.ts` 的默认导出 `requests` 不会被自动导入，需显式 `import requests from '@/api/request'`
-- `uv-` 前缀组件（如 `<uv-icon>`、`<uv-button>`）由 `UvResolver` 按需解析，无需注册
-- 自定义组件仍需显式 import，如 `PageLayout`、`PagingPanel`、`z-paging`
-- 根目录的 `components.d.ts`、`auto-import.d.ts` 由插件自动生成，已被 `.gitignore` 忽略，请勿手改；首次运行 `pnpm dev:*` 或构建后生成
+- 自定义组件仍需显式 import，如 `PageLayout`、`PagingPanel`；z-paging 从 npm 包路径导入
+- 根目录的 `auto-import.d.ts` 由插件自动生成，已被 `.gitignore` 忽略，请勿手改；首次运行 `pnpm dev:*` 或构建后生成
 
 ### 类型约定
 
@@ -270,13 +266,13 @@ import { requireLogin } from '@/utils/auth'
 
 const userStore = useUserStore()
 
-userStore.sync()                                   // 从本地存储同步（App onShow 已自动调用）
+userStore.sync() // 从本地存储同步（App onShow 已自动调用）
 userStore.setAuth({ token: 'xxx', refreshToken: 'yyy' })
 userStore.setUserInfo({ id: 1, name: '张三' })
-userStore.clearAuth()                              // 清除登录态与用户信息
+userStore.clearAuth() // 清除登录态与用户信息
 
 onShow(() => {
-  if (!requireLogin()) return                      // 未登录自动跳转登录页并返回 false
+  if (!requireLogin()) return // 未登录自动跳转登录页并返回 false
   // 已登录逻辑
 })
 ```
@@ -290,9 +286,9 @@ onShow(() => {
 `src/App.vue` 的 `onLaunch` 已统一初始化：
 
 ```ts
-setupErrorHandler()   // uni.onError + uni.onUnhandledRejection → reportError
-setupUpdateManager()  // 微信小程序新版本下载完成提示重启
-setupPrivacyCheck()   // onNeedPrivacyAuthorization 最小确认弹窗
+setupErrorHandler() // uni.onError + uni.onUnhandledRejection → reportError
+setupUpdateManager() // 微信小程序新版本下载完成提示重启
+setupPrivacyCheck() // onNeedPrivacyAuthorization 最小确认弹窗
 ```
 
 - `reportError` 会 `console.error` 并通过 `uni.$emit('app:error', payload)` 抛出，可在此接入监控平台：
@@ -310,11 +306,22 @@ uni.$on('app:error', (payload) => {
 
 ```ts
 import {
-  useCallPhone, useCopyContent, useToast, useModal,
-  useLoading, useCloseLoading,
-  useSetStorageSync, useGetStorageSync, useRemoveStorageSync, useClearStorageSync,
-  useNavigateTo, useRedirectTo, useReLaunch, useParseNavigateQuery,
-  useGenerateUUID, usePullUpPayment,
+  useCallPhone,
+  useCopyContent,
+  useToast,
+  useModal,
+  useLoading,
+  useCloseLoading,
+  useSetStorageSync,
+  useGetStorageSync,
+  useRemoveStorageSync,
+  useClearStorageSync,
+  useNavigateTo,
+  useRedirectTo,
+  useReLaunch,
+  useParseNavigateQuery,
+  useGenerateUUID,
+  usePullUpPayment
 } from '@/utils/tools'
 ```
 
@@ -361,34 +368,25 @@ usePullUpPayment({
   nonceStr: '随机字符串',
   package: 'prepay_id=xxx',
   signType: 'RSA',
-  paySign: '签名',
+  paySign: '签名'
 })
 ```
 
 ## 组件
 
-### UI 组件库 uv-ui
+### 本地 SVG 图标
 
-- 依赖：`@climblee/uv-ui ^1.1.20`，通过 `UvResolver` 自动按需引入
-- 可直接在模板中使用 `uv-` 前缀组件：
-
-```html
-<uv-icon name="home" :size="24" color="#16a085" />
-<uv-button type="primary" text="提交" />
-```
-
-- 主题变量在 `src/uni.scss` 中通过 `@import '@climblee/uv-ui/theme.scss'` 引入，可覆盖 `$uv-*` 变量
-- 当前项目仅使用 `uv-icon`（底部导航），其余 `uv-` 组件按需引入即可
+底部导航与返回按钮使用 `src/static/icons` 中的本地 SVG，不依赖外部 UI 组件库。新增图标后放入该目录，并通过 `/static/icons/图标名.svg` 引用。
 
 ### 基础组件 `src/components/base`
 
-| 组件 | 用途 | 常用属性 |
-| --- | --- | --- |
-| `BaseNavBar` | 自定义导航栏（含状态栏占位） | `title`、`show-back`、`auto-back`、`#right` 插槽 |
-| `BaseEmpty` | 空状态 | `text`、`icon`、`action-text`，`@action` |
-| `BaseLoading` | 加载中 | `show`、`fullscreen`、`text` |
-| `BaseSkeleton` | 骨架屏 | `rows` |
-| `BaseSafeArea` | 底部安全区占位 | 无 |
+| 组件           | 用途                         | 常用属性                                         |
+| -------------- | ---------------------------- | ------------------------------------------------ |
+| `BaseNavBar`   | 自定义导航栏（含状态栏占位） | `title`、`show-back`、`auto-back`、`#right` 插槽 |
+| `BaseEmpty`    | 空状态                       | `text`、`action-text`，`@action`                 |
+| `BaseLoading`  | 加载中                       | `show`、`fullscreen`、`text`                     |
+| `BaseSkeleton` | 骨架屏                       | `rows`                                           |
+| `BaseSafeArea` | 底部安全区占位               | 无                                               |
 
 ```vue
 <BaseNavBar title="页面标题" show-back />
@@ -400,15 +398,21 @@ usePullUpPayment({
 
 ## z-paging 分页演示
 
+z-paging 使用 npm 依赖，不再在仓库中维护组件源码：
+
+```ts
+import ZPaging from 'z-paging/components/z-paging/z-paging.vue'
+```
+
 `components/panels/PagingPanel.vue` 通过切换标签演示 5 种能力：
 
-| 模式 | 关键配置 |
-| --- | --- |
-| 基础列表 | `@query` 回调 + `paging.complete(list)` 分页返回 |
-| 空状态 | `empty-view-text`、`:show-empty-view-reload="true"`、`empty-view-reload-text`（插画使用 z-paging 内置默认图） |
+| 模式       | 关键配置                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| 基础列表   | `@query` 回调 + `paging.complete(list)` 分页返回                                                                |
+| 空状态     | `empty-view-text`、`:show-empty-view-reload="true"`、`empty-view-reload-text`（插画使用 z-paging 内置默认图）   |
 | 自定义文案 | `loading-more-default-text`、`loading-more-loading-text`、`loading-more-no-more-text`、`refresher-default-text` |
-| 虚拟列表 | `use-virtual-list` + `#cell` 插槽 + `fixed-cell-height="140rpx"` |
-| 聊天模式 | `use-chat-record-mode`，向上加载历史数据，cell 需 `transform: scaleY(-1)` 转正 |
+| 虚拟列表   | `use-virtual-list` + `#cell` 插槽 + `fixed-cell-height="140rpx"`                                                |
+| 聊天模式   | `use-chat-record-mode`，向上加载历史数据，cell 需 `transform: scaleY(-1)` 转正                                  |
 
 - 虚拟列表必须使用 `#cell` 插槽渲染，默认插槽的 `v-for` 列表要在该模式下隐藏，否则会出现重复列表
 - `fixed-cell-height` 传数字会被当作 px，需传 `'140rpx'` 这类带单位字符串
@@ -416,7 +420,7 @@ usePullUpPayment({
 - 小程序端不要依赖 `:key` 强制重建组件，用 `v-if` 控制实例更可靠
 - `use-virtual-list`、`use-chat-record-mode`、`fixed-cell-height` 等多词属性通过 `v-bind` 传 camelCase 对象（如 `{ useVirtualList: true }`），避免静态 kebab 属性绑定不到 props
 - 聊天模式默认把顶部加载更多渲染为 loading（`chatLoadingMoreDefaultAsLoading` 默认 `true`），列表未滚动触发加载时会一直转圈；演示中设为 `false`，改为显示「点击查看更早的消息」
-- 空状态使用 z-paging 内置插画，也可通过 `empty-view-img` 传入自定义图片（`src/static` 目录当前为空）
+- 空状态使用 z-paging 内置插画，也可通过 `empty-view-img` 传入 `src/static` 中的自定义图片
 
 ## 常见问题
 

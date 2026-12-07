@@ -25,13 +25,5 @@ module.exports = {
     'vue/multi-word-component-names': 'off',
     'no-unused-vars': ['warn', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }]
   },
-  ignorePatterns: [
-    'node_modules',
-    'dist',
-    'coverage',
-    'auto-import.d.ts',
-    'components.d.ts',
-    'src/components/z-paging',
-    'src/components/z-paging-empty-view'
-  ]
+  ignorePatterns: ['node_modules', 'dist', 'coverage', 'auto-import.d.ts']
 }

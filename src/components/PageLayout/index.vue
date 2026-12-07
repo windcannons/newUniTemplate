@@ -28,10 +28,10 @@
               class="flex items-center justify-center"
               :class="{ 'animate-tab-icon-pop': item.key === tab }"
             >
-              <uv-icon
-                :name="item.key === tab ? item.iconActive : item.icon"
-                :color="item.key === tab ? ACTIVE_COLOR : INACTIVE_COLOR"
-                :size="24"
+              <image
+                class="w-48 h-48"
+                :src="`/static/icons/${item.key === tab ? item.iconActive : item.icon}.svg`"
+                mode="aspectFit"
               />
             </view>
           </view>
@@ -65,11 +65,8 @@ const tabs: NavTab[] = [
   { key: 'home', label: '首页', icon: 'home', iconActive: 'home-fill' },
   { key: 'discover', label: '发现', icon: 'grid', iconActive: 'grid-fill' },
   { key: 'paging', label: '分页', icon: 'list', iconActive: 'list-dot' },
-  { key: 'mine', label: '我的', icon: 'account', iconActive: 'account-fill' },
+  { key: 'mine', label: '我的', icon: 'account', iconActive: 'account-fill' }
 ]
-
-const ACTIVE_COLOR = '#16a085'
-const INACTIVE_COLOR = '#9aa3af'
 
 const { statusBarHeight, windowHeight } = uni.getSystemInfoSync()
 
@@ -77,4 +74,3 @@ const onSelect = (key: string) => {
   if (key !== props.tab) emit('update:tab', key)
 }
 </script>
-

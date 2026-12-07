@@ -7,9 +7,11 @@
         hover-class="opacity-60"
         @tap="onBack"
       >
-        <uv-icon name="arrow-left" color="var(--app-text)" :size="20" />
+        <image class="w-40 h-40" src="/static/icons/arrow-left.svg" mode="aspectFit" />
       </view>
-      <text class="absolute left-0 right-0 text-center text-32 font-600 text-main">{{ title }}</text>
+      <text class="absolute left-0 right-0 text-center text-32 font-600 text-main">{{
+        title
+      }}</text>
       <view class="flex-1" />
       <slot name="right" />
     </view>
@@ -24,7 +26,7 @@ const props = withDefaults(
     // 为 false 时不自动返回，交由父级监听 back 事件处理
     autoBack?: boolean
   }>(),
-  { title: '', showBack: false, autoBack: true },
+  { title: '', showBack: false, autoBack: true }
 )
 
 const emit = defineEmits<{ (e: 'back'): void }>()

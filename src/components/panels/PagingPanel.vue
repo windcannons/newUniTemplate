@@ -56,7 +56,9 @@
                   {{ item.desc }}
                 </view>
               </view>
-              <view class="shrink-0 ml-16 px-14 py-6 text-20 text-[#1d4ed8] bg-[rgba(37,99,235,0.1)] rounded-full">
+              <view
+                class="shrink-0 ml-16 px-14 py-6 text-20 text-[#1d4ed8] bg-[rgba(37,99,235,0.1)] rounded-full"
+              >
                 {{ item.createTime }}
               </view>
             </view>
@@ -109,7 +111,9 @@
             >
               {{ item.id }}
             </view>
-            <view class="max-w-460 px-22 py-16 bg-card rounded-16 rounded-tl-4 shadow-[0_6rpx_20rpx_rgba(31,41,55,0.06)]">
+            <view
+              class="max-w-460 px-22 py-16 bg-card rounded-16 rounded-tl-4 shadow-[0_6rpx_20rpx_rgba(31,41,55,0.06)]"
+            >
               <view class="text-26 text-main">{{ item.title }}</view>
               <view class="mt-6 text-20 text-weak">{{ item.createTime }}</view>
             </view>
@@ -121,22 +125,30 @@
 </template>
 
 <script setup lang="ts">
-import ZPaging from '@/components/z-paging/z-paging.vue'
+import ZPaging from 'z-paging/components/z-paging/z-paging.vue'
 
 type DemoMode = 'basic' | 'empty' | 'text' | 'virtual' | 'chat'
 
 const demoModes: Array<{ key: DemoMode; label: string; desc: string }> = [
   { key: 'basic', label: '基础列表', desc: '下拉刷新 + 上拉加载，query 回调分页返回数据' },
-  { key: 'empty', label: '空状态', desc: 'empty-view-text / show-empty-view-reload / empty-view-reload-text' },
-  { key: 'text', label: '自定义文案', desc: 'loading-more-default-text / loading-more-no-more-text' },
+  {
+    key: 'empty',
+    label: '空状态',
+    desc: 'empty-view-text / show-empty-view-reload / empty-view-reload-text'
+  },
+  {
+    key: 'text',
+    label: '自定义文案',
+    desc: 'loading-more-default-text / loading-more-no-more-text'
+  },
   { key: 'virtual', label: '虚拟列表', desc: 'use-virtual-list + #cell 插槽 + fixed-cell-height' },
-  { key: 'chat', label: '聊天模式', desc: 'use-chat-record-mode，新数据从顶部加载' },
+  { key: 'chat', label: '聊天模式', desc: 'use-chat-record-mode，新数据从顶部加载' }
 ]
 
 const mode = ref<DemoMode>('basic')
 const currentDesc = computed(() => demoModes.find((item) => item.key === mode.value)?.desc || '')
 const isBasicGroupMode = computed(
-  () => mode.value === 'basic' || mode.value === 'empty' || mode.value === 'text',
+  () => mode.value === 'basic' || mode.value === 'empty' || mode.value === 'text'
 )
 
 const pagingBasic = ref<ZPagingInstance>()
@@ -148,7 +160,7 @@ const allList = Array.from({ length: 120 }, (_, index) => ({
   id: index + 1,
   title: `列表项 ${index + 1}`,
   desc: `这是第 ${index + 1} 条数据的描述信息，用于演示 z-paging 的分页加载能力。`,
-  createTime: `2026-11-${String((index % 28) + 1).padStart(2, '0')}`,
+  createTime: `2026-11-${String((index % 28) + 1).padStart(2, '0')}`
 }))
 
 const modeProps = computed(() => {
@@ -160,7 +172,7 @@ const modeProps = computed(() => {
     refresherDefaultText: isText ? '下拉刷新试试' : '下拉刷新',
     emptyViewText: mode.value === 'empty' ? '暂时还没有内容' : '暂无内容',
     showEmptyViewReload: mode.value === 'empty',
-    emptyViewReloadText: '重新加载',
+    emptyViewReloadText: '重新加载'
   }
 })
 
@@ -169,7 +181,7 @@ const virtualProps = { useVirtualList: true, fixedCellHeight: '140rpx' }
 const chatProps = {
   useChatRecordMode: true,
   chatLoadingMoreDefaultAsLoading: false,
-  loadingMoreDefaultText: '点击查看更早的消息',
+  loadingMoreDefaultText: '点击查看更早的消息'
 }
 
 const getPage = (pageNo: number, pageSize: number) => {
@@ -190,8 +202,7 @@ const queryChat = (pageNo: number, pageSize: number) => {
   pagingChat.value?.complete(getPage(pageNo, pageSize))
 }
 
-const isBasicMode = (value: DemoMode) =>
-  value === 'basic' || value === 'empty' || value === 'text'
+const isBasicMode = (value: DemoMode) => value === 'basic' || value === 'empty' || value === 'text'
 
 const switchMode = (key: DemoMode) => {
   if (key === mode.value) return

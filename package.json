@@ -43,7 +43,6 @@
     "format": "prettier --write ."
   },
   "dependencies": {
-    "@climblee/uv-ui": "^1.1.20",
     "@dcloudio/uni-app": "3.0.0-alpha-4050320250224001",
     "@dcloudio/uni-app-harmony": "3.0.0-alpha-4050320250224001",
     "@dcloudio/uni-app-plus": "3.0.0-alpha-4050320250224001",
@@ -63,29 +62,29 @@
     "sass": "^1.69.5",
     "uni-ajax": "^2.5.1",
     "unplugin-auto-import": "^19.1.1",
-    "vue": "^3.4.21"
+    "vue": "^3.4.21",
+    "z-paging": "^2.8.8"
   },
   "devDependencies": {
     "@dcloudio/types": "^3.4.14",
-    "@typescript-eslint/parser": "^7.18.0",
-    "eslint": "^8.57.1",
-    "eslint-plugin-vue": "^9.33.0",
-    "prettier": "^3.10.1",
-    "vue-eslint-parser": "^9.4.3",
     "@dcloudio/uni-automator": "3.0.0-alpha-4050320250224001",
     "@dcloudio/uni-cli-shared": "3.0.0-alpha-4050320250224001",
     "@dcloudio/uni-stacktracey": "3.0.0-alpha-4050320250224001",
     "@dcloudio/vite-plugin-uni": "3.0.0-alpha-4050320250224001",
-    "@uni-helper/vite-plugin-uni-components": "^0.2.0",
+    "@typescript-eslint/parser": "^7.18.0",
     "@unocss/transformer-directives": "^0.61.6",
-    "unocss": "^0.61.6",
-    "unocss-preset-weapp": "^0.61.1",
     "@vue/runtime-core": "^3.4.21",
     "@vue/tsconfig": "^0.9.1",
     "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-plugin-vue": "^9.33.0",
     "postcss": "^8.5.3",
+    "prettier": "^3.10.1",
     "typescript": "^5.6.3",
+    "unocss": "^0.61.6",
+    "unocss-preset-weapp": "^0.61.1",
     "vite": "^5.4.11",
+    "vue-eslint-parser": "^9.4.3",
     "vue-tsc": "^2.2.0"
   },
   "pnpm": {

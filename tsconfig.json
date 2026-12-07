@@ -5,30 +5,11 @@
     "allowJs": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"]
     },
-    "lib": [
-      "esnext",
-      "dom"
-    ],
-    "types": [
-      "@dcloudio/types"
-    ]
+    "lib": ["esnext", "dom"],
+    "types": ["@dcloudio/types"]
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "src/**/*.tsx",
-    "src/**/*.vue",
-    "auto-import.d.ts",
-    "components.d.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "src/**/*.vue.js",
-    "src/components/z-paging/**/*.vue"
-  ]
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue", "auto-import.d.ts"],
+  "exclude": ["node_modules", "dist", "src/**/*.vue.js"]
 }
