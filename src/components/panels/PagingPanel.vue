@@ -125,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed, nextTick, ref } from 'vue'
 import ZPaging from 'z-paging/components/z-paging/z-paging.vue'
 
 type DemoMode = 'basic' | 'empty' | 'text' | 'virtual' | 'chat'

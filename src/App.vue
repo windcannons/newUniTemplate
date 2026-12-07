@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onLaunch, onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/modules/user'
 import { setupErrorHandler } from '@/utils/errors'
 import { setupPrivacyCheck } from '@/utils/privacy'

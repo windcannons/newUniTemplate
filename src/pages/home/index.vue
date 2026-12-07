@@ -39,6 +39,7 @@
 </template>
 
 <script setup lang="ts">
+import { reactive, ref, watch } from 'vue'
 import PageLayout from '@/components/PageLayout/index.vue'
 import HomePanel from '@/components/panels/HomePanel.vue'
 import DiscoverPanel from '@/components/panels/DiscoverPanel.vue'

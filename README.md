@@ -87,7 +87,7 @@ pnpm type-check
 1. **AppID**：`src/manifest.json` 的 `mp-weixin.appid` 填入自己的小程序 AppID
 2. **项目名**：`package.json.name`、`src/manifest.json.name`、`README.md` 标题
 3. **接口域名**：复制 `.env.example` 为 `.env`，修改 `VITE_API_BASE_URL / VITE_API_TEST_URL / VITE_API_LOCAL_URL`（`src/config` 会按平台与微信运行版本自动选择，`src/api/request.ts` 直接使用 `BASE_URL`）
-4. **权限**：`src/manifest.json` 的 Android 权限、`requiredPrivateInfos`、定位声明默认已清空，按实际能力补充
+4. **权限**：`src/manifest.json` 的微信小程序 `requiredPrivateInfos`、定位声明默认已清空，按实际能力补充
 5. **演示页**：确认不需要后删除 `src/components/panels/PagingPanel.vue` 与首页「分页」tab
 6. **预下载**：`src/pages.json` 的 `preloadRule` 默认已注释，有分包入口后再开启
 7. **登录/用户**：替换 `src/subPackageOne/pages/login`，按后端实际接口调整 token 刷新地址（`src/api/request.ts` 中 `/auth/refresh`）
@@ -199,14 +199,14 @@ import type { AxiosConfig, IResponse, AxiosMethod, AxiosResponseType } from '@/t
 - `IResponse<T>`：业务响应结构（`code` + `data`）
 - 类型检查命令：`pnpm type-check`（`tsconfig.json` 继承 `@vue/tsconfig`）
 
-### 多端脚本与构建配置
+### 目标平台与构建配置
 
-- 除 H5、微信小程序外，还内置多端脚本：`dev/build:mp-alipay`、`mp-baidu`、`mp-jd`、`mp-kuaishou`、`mp-lark`、`mp-qq`、`mp-toutiao`、`mp-xhs`、`quickapp-webview` 等
+- 仅保留 H5 与微信小程序脚本和平台依赖；其他目标平台需要在扩展时单独安装对应依赖
 - `postcss.config.ts`：仅启用 `autoprefixer`
 - `manifest.json`：
   - `mp-weixin.appid` 为空，运行前需填写自己的 AppID
   - `setting.urlCheck: false`（开发期关闭合法域名校验）、`lazyCodeLoading: requiredComponents`、`optimization.subPackages: true`
-  - Android 权限、`requiredPrivateInfos` 与定位声明默认已清空，按实际能力补充
+  - `requiredPrivateInfos` 与定位声明默认已清空，按实际能力补充
 
 ## 内置能力
 
