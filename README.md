@@ -71,13 +71,22 @@ pnpm build:h5
 pnpm build:mp-weixin
 ```
 
+代码检查、格式化与类型检查：
+
+```sh
+pnpm lint
+pnpm lint:fix
+pnpm format
+pnpm type-check
+```
+
 ## 从模板初始化
 
 从模板创建新项目时，按顺序替换以下内容：
 
 1. **AppID**：`src/manifest.json` 的 `mp-weixin.appid` 填入自己的小程序 AppID
 2. **项目名**：`package.json.name`、`src/manifest.json.name`、`README.md` 标题
-3. **接口域名**：根目录 `.env` 的 `VITE_API_BASE_URL / VITE_API_TEST_URL / VITE_API_LOCAL_URL`（`src/config` 会按平台与微信运行版本自动选择，`src/api/request.ts` 直接使用 `BASE_URL`）
+3. **接口域名**：复制 `.env.example` 为 `.env`，修改 `VITE_API_BASE_URL / VITE_API_TEST_URL / VITE_API_LOCAL_URL`（`src/config` 会按平台与微信运行版本自动选择，`src/api/request.ts` 直接使用 `BASE_URL`）
 4. **权限**：`src/manifest.json` 的 Android 权限、`requiredPrivateInfos`、定位声明默认已清空，按实际能力补充
 5. **演示页**：确认不需要后删除 `src/components/panels/PagingPanel.vue` 与首页「分页」tab
 6. **预下载**：`src/pages.json` 的 `preloadRule` 默认已注释，有分包入口后再开启
@@ -182,7 +191,7 @@ AutoImport({
 - `src/api/request.ts` 的默认导出 `requests` 不会被自动导入，需显式 `import requests from '@/api/request'`
 - `uv-` 前缀组件（如 `<uv-icon>`、`<uv-button>`）由 `UvResolver` 按需解析，无需注册
 - 自定义组件仍需显式 import，如 `PageLayout`、`PagingPanel`、`z-paging`
-- 根目录的 `components.d.ts`、`auto-import.d.ts` 为自动生成，已纳入版本管理以便新克隆直接类型检查，请勿手改
+- 根目录的 `components.d.ts`、`auto-import.d.ts` 由插件自动生成，已被 `.gitignore` 忽略，请勿手改；首次运行 `pnpm dev:*` 或构建后生成
 
 ### 类型约定
 

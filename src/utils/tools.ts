@@ -200,6 +200,7 @@ export const usePullUpPayment = (data: UniNamespace.RequestPaymentOptions & { tr
             // #endif
             // #ifdef MP-WEIXIN
             // @ts-ignore
+            // eslint-disable-next-line no-dupe-keys
             provider: 'wxpay',
             timeStamp,
             nonceStr,

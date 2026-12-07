@@ -37,7 +37,10 @@
     "build:quickapp-webview": "uni build -p quickapp-webview",
     "build:quickapp-webview-huawei": "uni build -p quickapp-webview-huawei",
     "build:quickapp-webview-union": "uni build -p quickapp-webview-union",
-    "type-check": "vue-tsc --noEmit"
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint . --ext .js,.ts,.vue",
+    "lint:fix": "eslint . --ext .js,.ts,.vue --fix",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@climblee/uv-ui": "^1.1.20",
@@ -64,6 +67,11 @@
   },
   "devDependencies": {
     "@dcloudio/types": "^3.4.14",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^8.57.1",
+    "eslint-plugin-vue": "^9.33.0",
+    "prettier": "^3.10.1",
+    "vue-eslint-parser": "^9.4.3",
     "@dcloudio/uni-automator": "3.0.0-alpha-4050320250224001",
     "@dcloudio/uni-cli-shared": "3.0.0-alpha-4050320250224001",
     "@dcloudio/uni-stacktracey": "3.0.0-alpha-4050320250224001",
